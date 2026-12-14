@@ -8,6 +8,7 @@ export default function Home() {
       <nav style={{ marginTop: 16, display: "flex", gap: 16 }}>
         <Link href="/families">Register &amp; Check Families</Link>
         <Link href="/stock">Manage Ration Stock</Link>
+        <Link href="/distribute">Distribution Day</Link>
       </nav>
     </main>
   );
