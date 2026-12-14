@@ -66,10 +66,118 @@ export function maskCnic(cnic: string): string {
   return cnic.replace(/.(?=.{2})/g, "*");
 }
 
+const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
+const PHONE_PATTERN = /^03\d{9}$/;
+
+function validateFamilyInput(input: FamilyInput): Fail | null {
+  if (!input || typeof input.name !== "string" || input.name.trim().length === 0) {
+    return { ok: false, error: "Head of family name is required." };
+  }
+  if (typeof input.cnic !== "string" || !CNIC_PATTERN.test(input.cnic)) {
+    return {
+      ok: false,
+      error: "CNIC must be in the format 42101-1234567-1 (5 digits, dash, 7 digits, dash, 1 digit).",
+    };
+  }
+  if (typeof input.phone !== "string" || !PHONE_PATTERN.test(input.phone)) {
+    return {
+      ok: false,
+      error: "Phone number must be exactly 11 digits starting with 03 (for example, 03001234567).",
+    };
+  }
+  if (!AREAS.includes(input.area as Area)) {
+    return { ok: false, error: `Area must be one of: ${AREAS.join(", ")}.` };
+  }
+  if (!Number.isInteger(input.members) || input.members < 1 || input.members > 20) {
+    return { ok: false, error: "Family members must be a whole number from 1 to 20." };
+  }
+  if (!Number.isInteger(input.income) || input.income < 0) {
+    return { ok: false, error: "Monthly income must be a whole number of rupees (0 or greater)." };
+  }
+  return null;
+}
+
+function calculateEligibility(income: number, members: number): Status {
+  if (income <= 8000 * members) {
+    return "eligible";
+  }
+  if (income <= 12000 * members) {
+    return "review";
+  }
+  return "not_eligible";
+}
+
+function parseSavedFamilies(saved?: DeskData): Family[] {
+  if (!saved || typeof saved !== "object" || !("families" in saved)) {
+    return [];
+  }
+  const raw = (saved as { families?: unknown }).families;
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.map((f) => ({ ...(f as Family) }));
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const families: Family[] = parseSavedFamilies(saved);
+
+  return {
+    registerFamily(input: FamilyInput): Result<{ status: Status }> {
+      const validationError = validateFamilyInput(input);
+      if (validationError) {
+        return validationError;
+      }
+
+      if (families.some((f) => f.cnic === input.cnic)) {
+        return {
+          ok: false,
+          error: "A family with this CNIC is already registered.",
+        };
+      }
+
+      const status = calculateEligibility(input.income, input.members);
+      families.push({
+        ...input,
+        name: input.name.trim(),
+        status,
+      });
+
+      return { ok: true, status };
+    },
+
+    getFamily(cnic: string): Family | undefined {
+      const found = families.find((f) => f.cnic === cnic);
+      return found ? { ...found } : undefined;
+    },
+
+    addStock(): Result {
+      throw new Error("Not built yet");
+    },
+
+    getStock(): Record<Item, number> {
+      throw new Error("Not built yet");
+    },
+
+    getLowStockItems(): Item[] {
+      throw new Error("Not built yet");
+    },
+
+    distribute(): Result<{ slip: string; package: Record<Item, number> }> {
+      throw new Error("Not built yet");
+    },
+
+    getMonthlyReport(): MonthlyReport {
+      throw new Error("Not built yet");
+    },
+
+    getData(): DeskData {
+      return {
+        families: families.map((f) => ({ ...f })),
+      };
+    },
+  };
 }
