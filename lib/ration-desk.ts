@@ -169,6 +169,46 @@ function parseSavedStock(saved?: DeskData): Record<Item, number> {
   return stock;
 }
 
+type DistributionRecord = {
+  slip: string;
+  cnic: string;
+  date: string;
+  month: string;
+  package: Record<Item, number>;
+};
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidDate(date: string): boolean {
+  if (typeof date !== "string" || !DATE_PATTERN.test(date)) {
+    return false;
+  }
+  const [year, month, day] = date.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  );
+}
+
+function parseSavedDistributions(saved?: DeskData): DistributionRecord[] {
+  if (!saved || typeof saved !== "object" || !("distributions" in saved)) {
+    return [];
+  }
+  const raw = (saved as { distributions?: unknown }).distributions;
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.map((d) => {
+    const rec = d as DistributionRecord;
+    return {
+      ...rec,
+      package: { ...rec.package },
+    };
+  });
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
@@ -176,6 +216,7 @@ function parseSavedStock(saved?: DeskData): Record<Item, number> {
 export function createRationDesk(saved?: DeskData): RationDesk {
   const families: Family[] = parseSavedFamilies(saved);
   const stock: Record<Item, number> = parseSavedStock(saved);
+  const distributions: DistributionRecord[] = parseSavedDistributions(saved);
 
   return {
     registerFamily(input: FamilyInput): Result<{ status: Status }> {
@@ -232,8 +273,76 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return ITEMS.filter((item) => stock[item] < LOW_STOCK_THRESHOLD);
     },
 
-    distribute(): Result<{ slip: string; package: Record<Item, number> }> {
-      throw new Error("Not built yet");
+    distribute(
+      cnic: string,
+      date: string,
+    ): Result<{ slip: string; package: Record<Item, number> }> {
+      if (typeof cnic !== "string" || !CNIC_PATTERN.test(cnic)) {
+        return {
+          ok: false,
+          error:
+            "CNIC must be in the format 42101-1234567-1 (5 digits, dash, 7 digits, dash, 1 digit).",
+        };
+      }
+      if (!isValidDate(date)) {
+        return {
+          ok: false,
+          error: "Date must be a valid YYYY-MM-DD date.",
+        };
+      }
+
+      const family = families.find((f) => f.cnic === cnic);
+      if (!family) {
+        return {
+          ok: false,
+          error: "Family with this CNIC is not registered.",
+        };
+      }
+
+      if (family.status === "review") {
+        return {
+          ok: false,
+          error: "Family is pending supervisor review and cannot receive ration yet.",
+        };
+      }
+      if (family.status === "not_eligible") {
+        return {
+          ok: false,
+          error: "Family is not eligible to receive ration.",
+        };
+      }
+
+      const month = date.slice(0, 7);
+      if (distributions.some((d) => d.cnic === cnic && d.month === month)) {
+        return {
+          ok: false,
+          error: `Family has already received ration in ${month}.`,
+        };
+      }
+
+      const pkg = getPackageForMembers(family.members);
+      const shortItems = ITEMS.filter((item) => stock[item] < pkg[item]);
+      if (shortItems.length > 0) {
+        return {
+          ok: false,
+          error: `Insufficient stock for: ${shortItems.join(", ")}.`,
+        };
+      }
+
+      for (const item of ITEMS) {
+        stock[item] -= pkg[item];
+      }
+
+      const slip = `SP-${String(distributions.length + 1).padStart(2, "0")}`;
+      distributions.push({
+        slip,
+        cnic,
+        date,
+        month,
+        package: { ...pkg },
+      });
+
+      return { ok: true, slip, package: pkg };
     },
 
     getMonthlyReport(): MonthlyReport {
@@ -244,6 +353,10 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return {
         families: families.map((f) => ({ ...f })),
         stock: { ...stock },
+        distributions: distributions.map((d) => ({
+          ...d,
+          package: { ...d.package },
+        })),
       };
     },
   };
