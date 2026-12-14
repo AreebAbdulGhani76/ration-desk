@@ -118,12 +118,64 @@ function parseSavedFamilies(saved?: DeskData): Family[] {
   return raw.map((f) => ({ ...(f as Family) }));
 }
 
+const LOW_STOCK_THRESHOLD = 10;
+
+const SMALL_PACKAGE: Record<Item, number> = {
+  flour: 10,
+  rice: 5,
+  sugar: 2,
+  oil: 2,
+  daal: 2,
+};
+
+const LARGE_PACKAGE: Record<Item, number> = {
+  flour: 20,
+  rice: 10,
+  sugar: 4,
+  oil: 4,
+  daal: 4,
+};
+
+/** Returns the ration package quantities for a family size (Small: 1-4, Large: 5+). */
+export function getPackageForMembers(members: number): Record<Item, number> {
+  return members <= 4 ? { ...SMALL_PACKAGE } : { ...LARGE_PACKAGE };
+}
+
+function createEmptyStock(): Record<Item, number> {
+  return {
+    flour: 0,
+    rice: 0,
+    sugar: 0,
+    oil: 0,
+    daal: 0,
+  };
+}
+
+function parseSavedStock(saved?: DeskData): Record<Item, number> {
+  const stock = createEmptyStock();
+  if (!saved || typeof saved !== "object" || !("stock" in saved)) {
+    return stock;
+  }
+  const raw = (saved as { stock?: unknown }).stock;
+  if (!raw || typeof raw !== "object") {
+    return stock;
+  }
+  for (const item of ITEMS) {
+    const value = (raw as Record<string, unknown>)[item];
+    if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
+      stock[item] = value;
+    }
+  }
+  return stock;
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
   const families: Family[] = parseSavedFamilies(saved);
+  const stock: Record<Item, number> = parseSavedStock(saved);
 
   return {
     registerFamily(input: FamilyInput): Result<{ status: Status }> {
@@ -154,16 +206,30 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return found ? { ...found } : undefined;
     },
 
-    addStock(): Result {
-      throw new Error("Not built yet");
+    addStock(item: string, quantity: number): Result {
+      if (!ITEMS.includes(item as Item)) {
+        return {
+          ok: false,
+          error: `Item must be one of: ${ITEMS.join(", ")}.`,
+        };
+      }
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        return {
+          ok: false,
+          error: "Quantity must be a whole number above 0.",
+        };
+      }
+
+      stock[item as Item] += quantity;
+      return { ok: true };
     },
 
     getStock(): Record<Item, number> {
-      throw new Error("Not built yet");
+      return { ...stock };
     },
 
     getLowStockItems(): Item[] {
-      throw new Error("Not built yet");
+      return ITEMS.filter((item) => stock[item] < LOW_STOCK_THRESHOLD);
     },
 
     distribute(): Result<{ slip: string; package: Record<Item, number> }> {
@@ -177,6 +243,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getData(): DeskData {
       return {
         families: families.map((f) => ({ ...f })),
+        stock: { ...stock },
       };
     },
   };
