@@ -6,13 +6,15 @@ Replace every "Write here" line. Look at the assignment, Part 6, for examples.
 Write rules about HOW to work. Do not write features here: features go in specs. -->
 
 ## 1. About the project
-<!-- 2 or 3 lines: what is this app, and who uses it? -->
-Write here
+Ek web-based Welfare Ration Management System hai jo welfare desk ke liye banaya ja raha hai. Volunteers is application ko families ko reister krne, ration stock manage krne, monthly ration distribute krne aur monthly reports generate krne ke liye use krenge.
 
 ## 2. Tech and folders
 <!-- Which tools? Which folder holds what? -->
 - Next.js (App Router) with TypeScript. Tests with Vitest.
-- Write here: what goes in app/, lib/, tests/ and specs/
+- app/ – Is folder mein application ke pages aur user interface honge.
+- lib/ – Is folder mein business logic, validation rules aur reusable functions honge.
+- tests/ – Is folder mein tamam business rules aur features ke automated tests honge.
+- specs/ – Is folder mein project specifications, feature plans aur implementation tasks honge.
 
 ## 3. Commands
 - Install: `npm install`
@@ -21,28 +23,65 @@ Write here
 - Check the build: `npm run build`
 
 ## 4. How we work
-<!-- The order AI must follow. Example: read the spec first, one task at a time, stop after each task. -->
-- Write here
+
+- Kaam shuru karne se pehle hamesha feature ki spec, plan aur tasks files read karo.
+- Tasks mein diye gaye implementation order ko follow karo.
+- Ek waqt mein sirf ek task complete karo.
+- Assigned task complete hone ke baad ruk jao.
+- Agar requirements clear nahi hain toh clarification maango.
+- Confirmed requirements change hone par documentation update karo.
 
 ## 5. Code rules
-<!-- Example: keep business rules in lib/ only. Small functions. Simple names. -->
-- Write here
+
+- Chhote aur reusable functions likho jin ke names clear hon.
+- Code simple, readable aur maintainable rakho.
+- Unnecessary code duplication se bacho.
+- Naming conventions consistent rakho.
+- Approval ke baghair koi new library ya dependency add mat karo.
+- Business logic ko UI components se separate rakho.
 
 ## 6. Testing rules
-<!-- Example: every rule in the spec has a test. Never delete or skip a test to make it pass. -->
-- Write here
+
+- Har acceptance criterion ka ek automated test hona chahiye.
+- Tests ke names mein unke requirement IDs use karo.
+- Valid aur invalid inputs dono test karo.
+- Boundary conditions ko test karo.
+- Existing tests ko kabhi delete mat karo.
+- Task pass karwane ke liye tests ko skip mat karo.
+- Har task ke baad relevant tests run karo.
+- Tests ko weak karne ke bajaye actual problem fix karo.
 
 ## 7. Git rules
-<!-- Example: one branch per feature. Never push straight to main. Commit message style. -->
-- Write here
+
+- Kabhi bhi directly main branch par commit mat karo.
+- Har feature ke liye separate feature branch banao.
+- Clear aur meaningful commit messages likho.
+- Har task complete aur test hone ke baad commit karo.
+- Merge karne se pehle changes review karo.
+Secrets, passwords aur environment files ko Git mein commit mat karo.
 
 ## 8. Safety and data
-<!-- Example: made-up data only. Never show a full CNIC. Ask before installing a package or deleting a file. -->
-- Write here
+
+- Screen par kabhi bhi complete CNIC display mat karo.
+- Passwords, API keys aur secrets ko expose mat karo.
+- Fake ya banaya hua data kabhi real family ya stock records ke taur par use mat karo.
+- Authorization ke baghair real records ko modify ya delete mat karo.
+- Data save karne se pehle uski validation karo.
+- Approval ke baghair koi risky action perform mat karo.
+- Families ki sensitive information ko protect karo.
 
 ## 9. A task is done when
-<!-- Your checklist. Example: tests pass, build passes, tasks.md ticked. -->
-- Write here
+
+- Assigned task properly implement ho chuka ho.
+- Tamam related acceptance criteria satisfy ho chuke hon.
+- Relevant automated tests pass ho chuke hon.
+- Existing tests delete ya skip na kiye gaye hon.
+- Koi unrelated feature modify na kiya gaya ho.
+- Code project ke rules ke according ho.
+- Zaroorat par documentation update ki gayi ho.
+- npm test aur npm run build successfully pass hon.
+- Completed task ko tasks.md mein done mark kiya gaya ho.
+- Task complete hone par ek short summary provide ki gayi ho.
 
 ## 10. Function names (do not change)
 The lead's tests use these. They are written in `lib/ration-desk.ts`.
