@@ -6,7 +6,7 @@ Replace every "Write here" line. Look at the assignment, Part 6, for examples.
 Write rules about HOW to work. Do not write features here: features go in specs. -->
 
 ## 1. About the project
-Ek web-based Welfare Ration Management System hai jo welfare desk ke liye banaya ja raha hai. Volunteers is application ko families ko reister krne, ration stock manage krne, monthly ration distribute krne aur monthly reports generate krne ke liye use krenge.
+Ek web-based Welfare Ration Management System hai jo welfare desk ke liye banaya ja raha hai. Volunteers is application ko families ko register krne, ration stock manage krne, monthly ration distribute krne aur monthly reports generate krne ke liye use krenge.
 
 ## 2. Tech and folders
 <!-- Which tools? Which folder holds what? -->
@@ -58,16 +58,14 @@ Ek web-based Welfare Ration Management System hai jo welfare desk ke liye banaya
 - Clear aur meaningful commit messages likho.
 - Har task complete aur test hone ke baad commit karo.
 - Merge karne se pehle changes review karo.
-Secrets, passwords aur environment files ko Git mein commit mat karo.
+- Secrets, passwords aur environment files ko Git mein commit mat karo.
 
 ## 8. Safety and data
 
 - Screen par kabhi bhi complete CNIC display mat karo.
 - Passwords, API keys aur secrets ko expose mat karo.
-- Fake ya banaya hua data kabhi real family ya stock records ke taur par use mat karo.
-- Authorization ke baghair real records ko modify ya delete mat karo.
-- Data save karne se pehle uski validation karo.
-- Approval ke baghair koi risky action perform mat karo.
+- Testing aur examples ke liye sirf made-up (fake) data use karo; kabhi real logon ka data ya real CNIC use mat karo.
+- File delete karne ya kisi risky action se pehle approval lo.
 - Families ki sensitive information ko protect karo.
 
 ## 9. A task is done when
@@ -79,8 +77,8 @@ Secrets, passwords aur environment files ko Git mein commit mat karo.
 - Koi unrelated feature modify na kiya gaya ho.
 - Code project ke rules ke according ho.
 - Zaroorat par documentation update ki gayi ho.
-- npm test aur npm run build successfully pass hon.
-- Completed task ko tasks.md mein done mark kiya gaya ho.
+- `npm test` aur `npm run build` successfully pass hon.
+- Completed task ko `tasks.md` mein done mark kiya gaya ho.
 - Task complete hone par ek short summary provide ki gayi ho.
 
 ## 10. Function names (do not change)
