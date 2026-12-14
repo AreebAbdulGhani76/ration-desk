@@ -9,6 +9,7 @@ export default function Home() {
         <Link href="/families">Register &amp; Check Families</Link>
         <Link href="/stock">Manage Ration Stock</Link>
         <Link href="/distribute">Distribution Day</Link>
+        <Link href="/report">Monthly Report</Link>
       </nav>
     </main>
   );

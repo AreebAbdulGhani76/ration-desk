@@ -209,6 +209,43 @@ function parseSavedDistributions(saved?: DeskData): DistributionRecord[] {
   });
 }
 
+function escapeCsvCell(value: string | number): string {
+  const str = String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/** Formats a MonthlyReport as a CSV string with all CNICs masked (R9, R26). */
+export function formatMonthlyReportCsv(
+  month: string,
+  report: MonthlyReport,
+): string {
+  const rows: Array<[string, string, string | number]> = [
+    ["Section", "Key", "Value"],
+    ["Summary", "Month", month],
+    ["Summary", "Families Served", report.familiesServed],
+    ...AREAS.map((area): [string, string, number] => [
+      "Area",
+      area,
+      report.byArea[area],
+    ]),
+    ...ITEMS.map((item): [string, string, number] => [
+      "Stock Used",
+      item,
+      report.stockUsed[item],
+    ]),
+    ...report.notServed.map((cnic): [string, string, string] => [
+      "Not Served",
+      "CNIC",
+      maskCnic(cnic),
+    ]),
+  ];
+
+  return rows.map((row) => row.map(escapeCsvCell).join(",")).join("\n");
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
@@ -345,8 +382,39 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return { ok: true, slip, package: pkg };
     },
 
-    getMonthlyReport(): MonthlyReport {
-      throw new Error("Not built yet");
+    getMonthlyReport(month: string): MonthlyReport {
+      const byArea: Record<Area, number> = {
+        "Naya Nazimabad": 0,
+        Orangi: 0,
+        Korangi: 0,
+        Lyari: 0,
+        Malir: 0,
+      };
+      const stockUsed = createEmptyStock();
+      const monthlyDistributions = distributions.filter((d) => d.month === month);
+      const servedCnics = new Set<string>();
+
+      for (const dist of monthlyDistributions) {
+        servedCnics.add(dist.cnic);
+        const family = families.find((f) => f.cnic === dist.cnic);
+        if (family && AREAS.includes(family.area as Area)) {
+          byArea[family.area as Area] += 1;
+        }
+        for (const item of ITEMS) {
+          stockUsed[item] += dist.package[item];
+        }
+      }
+
+      const notServed = families
+        .filter((f) => f.status === "eligible" && !servedCnics.has(f.cnic))
+        .map((f) => f.cnic);
+
+      return {
+        familiesServed: monthlyDistributions.length,
+        byArea,
+        stockUsed,
+        notServed,
+      };
     },
 
     getData(): DeskData {
