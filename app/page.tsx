@@ -1,8 +1,13 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main>
       <h1>Ration Desk</h1>
-      <p>Not built yet. First write AGENTS.md, then the spec for your first feature.</p>
+      <p>Monthly ration distribution for a welfare desk.</p>
+      <nav style={{ marginTop: 16 }}>
+        <Link href="/families">Register &amp; Check Families</Link>
+      </nav>
     </main>
   );
 }
